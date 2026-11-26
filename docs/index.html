@@ -6,11 +6,11 @@
   <title>VIctory PR &amp; Triage Tracker</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #121826;
-      --surface-2: #192236;
-      --border: #25314a;
-      --text: #e6edf7;
+      --bg: #080c14;
+      --surface: #111827;
+      --surface-2: #182235;
+      --border: #24324d;
+      --text: #eaf0fa;
       --muted: #8ea0bd;
       --accent: #60a5fa;
       --green: #34d399;
@@ -18,29 +18,34 @@
       --red: #f87171;
       --purple: #a78bfa;
       --orange: #fb923c;
+      --slate: #475569;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(900px 450px at 15% -10%, rgba(96, 165, 250, 0.12), transparent 60%),
+        radial-gradient(700px 400px at 90% 0%, rgba(167, 139, 250, 0.10), transparent 60%),
+        var(--bg);
       color: var(--text);
       line-height: 1.5;
       padding: 24px 16px 48px;
     }
-    .container { max-width: 1240px; margin: 0 auto; }
+    .container { max-width: 1260px; margin: 0 auto; }
+
     header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
     }
-    h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; }
+    h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; }
     h1 span { color: var(--accent); }
-    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
     .subtitle a { color: var(--accent); text-decoration: none; }
     .subtitle a:hover { text-decoration: underline; }
 
@@ -50,39 +55,49 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: var(--surface);
+      background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(24, 34, 53, 0.9));
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px 18px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .bot-left { display: flex; align-items: center; gap: 12px; }
     .dot {
       width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
-      box-shadow: 0 0 10px currentColor;
+      box-shadow: 0 0 12px currentColor;
     }
     .dot.active { background: var(--green); color: var(--green); }
     .dot.delayed { background: var(--yellow); color: var(--yellow); }
     .dot.paused { background: var(--red); color: var(--red); }
     .dot.unknown { background: var(--muted); color: var(--muted); }
     .bot-title { font-weight: 600; font-size: 0.98rem; }
-    .bot-meta { color: var(--muted); font-size: 0.85rem; }
+    .bot-meta { color: var(--muted); font-size: 0.84rem; }
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
     }
     .kpi {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 15px 16px;
+      position: relative;
+      overflow: hidden;
     }
-    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .kpi-val { font-size: 1.9rem; font-weight: 700; margin-top: 4px; }
-    .kpi-sub { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .kpi::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--kpi-color, var(--accent));
+      opacity: 0.85;
+    }
+    .kpi-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { font-size: 1.9rem; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
     .c-green { color: var(--green); }
     .c-red { color: var(--red); }
     .c-yellow { color: var(--yellow); }
@@ -90,31 +105,99 @@
     .c-purple { color: var(--purple); }
     .c-orange { color: var(--orange); }
 
-    .bars-grid {
+    .charts-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
       gap: 14px;
       margin-bottom: 24px;
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
+      border-radius: 14px;
+      padding: 18px 20px;
     }
-    .card h2 { font-size: 0.95rem; font-weight: 600; margin-bottom: 12px; color: var(--text); }
-    .bar-track {
+    .card-head {
       display: flex;
-      height: 14px;
-      border-radius: 999px;
-      overflow: hidden;
-      background: var(--surface-2);
-      margin-bottom: 10px;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
     }
-    .bar-seg { height: 100%; transition: width 0.4s ease; }
-    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.82rem; color: var(--muted); }
-    .legend-item { display: flex; align-items: center; gap: 6px; }
-    .swatch { width: 10px; height: 10px; border-radius: 3px; }
+    .card h2 { font-size: 0.96rem; font-weight: 600; color: var(--text); }
+    .card-hint { font-size: 0.76rem; color: var(--muted); }
+
+    /* Donut charts */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+    .donut-svg { width: 148px; height: 148px; flex-shrink: 0; }
+    .donut-seg { transition: opacity 0.15s ease, stroke-width 0.15s ease; cursor: pointer; }
+    .donut-seg:hover { opacity: 0.85; stroke-width: 24; }
+    .donut-center-big { fill: var(--text); font-size: 22px; font-weight: 700; text-anchor: middle; }
+    .donut-center-sub { fill: var(--muted); font-size: 10.5px; text-anchor: middle; text-transform: uppercase; letter-spacing: 0.06em; }
+    .legend-col { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 170px; }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+    .legend-left { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+    .legend-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+    /* Horizontal category chart */
+    .cat-list { display: flex; flex-direction: column; gap: 10px; }
+    .cat-row {
+      display: grid;
+      grid-template-columns: 98px 1fr 78px;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+    .cat-row:hover { background: rgba(96, 165, 250, 0.08); }
+    .cat-name { font-size: 0.82rem; color: var(--text); font-weight: 500; white-space: nowrap; }
+    .cat-track {
+      height: 16px;
+      background: var(--surface-2);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+    .cat-fill-total {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: 6px;
+      opacity: 0.35;
+    }
+    .cat-fill-mc {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: 6px;
+    }
+    .cat-nums {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .cat-nums strong { color: var(--text); }
+
+    /* 14-day stacked column chart */
+    .activity-svg { width: 100%; height: 175px; display: block; }
+    .axis-label { fill: var(--muted); font-size: 10px; }
+    .grid-line { stroke: var(--border); stroke-dasharray: 3 3; stroke-width: 1; }
+    .day-bar { transition: opacity 0.15s ease; cursor: pointer; }
+    .day-bar:hover { opacity: 0.8; }
 
     .tabs {
       display: flex;
@@ -175,13 +258,13 @@
     .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       overflow-x: auto;
     }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
     th {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
@@ -189,7 +272,7 @@
       white-space: nowrap;
     }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(96, 165, 250, 0.04); }
+    tr:hover td { background: rgba(96, 165, 250, 0.05); }
     a.pr-link { color: var(--text); text-decoration: none; font-weight: 500; }
     a.pr-link:hover { color: var(--accent); text-decoration: underline; }
     .pr-num { color: var(--accent); font-weight: 700; font-family: ui-monospace, SFMono-Regular, monospace; }
@@ -197,7 +280,7 @@
       display: inline-block;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
       margin-right: 4px;
       white-space: nowrap;
@@ -220,7 +303,6 @@
       color: var(--muted);
       font-size: 0.8rem;
     }
-    footer a { color: var(--accent); text-decoration: none; }
   </style>
 </head>
 <body>
@@ -236,7 +318,7 @@
       <div class="subtitle" id="updated-at">Loading data&hellip;</div>
     </header>
 
-    <div class="bot-banner" id="bot-banner">
+    <div class="bot-banner">
       <div class="bot-left">
         <div class="dot unknown" id="bot-dot"></div>
         <div>
@@ -248,48 +330,75 @@
     </div>
 
     <div class="kpi-grid">
-      <div class="kpi">
+      <div class="kpi" style="--kpi-color: var(--accent)">
         <div class="kpi-label">Open PRs</div>
         <div class="kpi-val c-accent" id="k-total">&mdash;</div>
         <div class="kpi-sub" id="k-drafts">&mdash;</div>
       </div>
-      <div class="kpi">
+      <div class="kpi" style="--kpi-color: var(--green)">
         <div class="kpi-label">Tested / Reviewed</div>
         <div class="kpi-val c-green" id="k-tested">&mdash;</div>
         <div class="kpi-sub" id="k-tested-pct">&mdash;</div>
       </div>
-      <div class="kpi">
+      <div class="kpi" style="--kpi-color: var(--orange)">
         <div class="kpi-label">Untested (0 Reviews)</div>
         <div class="kpi-val c-orange" id="k-untested">&mdash;</div>
         <div class="kpi-sub" id="k-untested-pct">&mdash;</div>
       </div>
-      <div class="kpi">
+      <div class="kpi" style="--kpi-color: var(--purple)">
         <div class="kpi-label">Merge Candidates</div>
         <div class="kpi-val c-purple" id="k-mc">&mdash;</div>
         <div class="kpi-sub" id="k-approved">&mdash;</div>
       </div>
-      <div class="kpi">
+      <div class="kpi" style="--kpi-color: var(--yellow)">
         <div class="kpi-label">Untriaged</div>
         <div class="kpi-val c-yellow" id="k-untriaged">&mdash;</div>
         <div class="kpi-sub" id="k-close">&mdash;</div>
       </div>
-      <div class="kpi">
+      <div class="kpi" style="--kpi-color: var(--green)">
         <div class="kpi-label">Mergeable</div>
         <div class="kpi-val c-green" id="k-mergeable">&mdash;</div>
         <div class="kpi-sub" id="k-conflicts">&mdash;</div>
       </div>
     </div>
 
-    <div class="bars-grid">
+    <div class="charts-grid">
       <div class="card">
-        <h2>Review Coverage (Tested vs. Untested)</h2>
-        <div class="bar-track" id="review-bar"></div>
-        <div class="legend" id="review-legend"></div>
+        <div class="card-head">
+          <h2>Review Coverage</h2>
+          <span class="card-hint">Tested vs. Untested open PRs</span>
+        </div>
+        <div class="donut-wrap">
+          <svg class="donut-svg" viewBox="0 0 160 160" id="review-donut"></svg>
+          <div class="legend-col" id="review-legend"></div>
+        </div>
       </div>
+
       <div class="card">
-        <h2>Triage Bot Breakdown</h2>
-        <div class="bar-track" id="triage-bar"></div>
-        <div class="legend" id="triage-legend"></div>
+        <div class="card-head">
+          <h2>Triage Bot Breakdown</h2>
+          <span class="card-hint">Label distribution across open PRs</span>
+        </div>
+        <div class="donut-wrap">
+          <svg class="donut-svg" viewBox="0 0 160 160" id="triage-donut"></svg>
+          <div class="legend-col" id="triage-legend"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Open PRs by Subsystem</h2>
+          <span class="card-hint">Solid = Merge Candidates &middot; Click to filter</span>
+        </div>
+        <div class="cat-list" id="cat-chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>14-Day Open PR Activity</h2>
+          <span class="card-hint"><span style="color:var(--green)">&#9632;</span> Tested &nbsp;<span style="color:var(--orange)">&#9632;</span> Untested</span>
+        </div>
+        <svg class="activity-svg" viewBox="0 0 560 175" id="activity-chart"></svg>
       </div>
     </div>
 
@@ -345,6 +454,16 @@
     const fmtPct = (n, total) => total ? `${((n / total) * 100).toFixed(1)}%` : "0%";
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+    const CAT_COLORS = {
+      "Crash/Safety": "var(--red)",
+      "GPU": "var(--accent)",
+      "Shader": "var(--purple)",
+      "Perf": "var(--green)",
+      "HLE/Loader": "var(--orange)",
+      "Tests/Docs": "var(--yellow)",
+      "Other": "var(--slate)",
+    };
+
     function relTime(iso) {
       if (!iso) return "unknown";
       const mins = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
@@ -378,23 +497,130 @@
       return `<span class="badge b-other">${esc(m)}</span>`;
     }
 
-    function renderBar(trackId, legendId, segments, total) {
-      const track = document.getElementById(trackId);
-      const legend = document.getElementById(legendId);
-      track.innerHTML = segments.map((s) =>
-        `<div class="bar-seg" style="width:${total ? (s.value / total) * 100 : 0}%;background:${s.color}" title="${esc(s.label)}: ${s.value}"></div>`
-      ).join("");
-      legend.innerHTML = segments.map((s) =>
-        `<div class="legend-item"><span class="swatch" style="background:${s.color}"></span>${esc(s.label)}: <strong>${s.value}</strong> (${fmtPct(s.value, total)})</div>`
-      ).join("");
-    }
-
     function triageBadge(t) {
       if (t === "merge_candidate") return `<span class="badge b-shader">merge candidate</span>`;
       if (t === "proposed_close") return `<span class="badge b-bad">proposed close</span>`;
       if (t === "needs_work") return `<span class="badge b-warn">needs work</span>`;
       if (t === "triaged_other") return `<span class="badge b-gpu">triaged</span>`;
       return "";
+    }
+
+    function renderDonut(svgId, legendId, segments, total, centerBig, centerSub) {
+      const svg = document.getElementById(svgId);
+      const legend = document.getElementById(legendId);
+      const r = 58;
+      const circ = 2 * Math.PI * r;
+      let offset = 0;
+
+      const arcs = segments
+        .filter((s) => s.value > 0)
+        .map((s) => {
+          const frac = total ? s.value / total : 0;
+          const len = frac * circ;
+          const dash = `${len} ${circ - len}`;
+          const dashOffset = -offset;
+          offset += len;
+          return `<circle class="donut-seg" cx="80" cy="80" r="${r}" fill="none" stroke="${s.color}" stroke-width="20" stroke-dasharray="${dash}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 80 80)"><title>${esc(s.label)}: ${s.value} (${fmtPct(s.value, total)})</title></circle>`;
+        })
+        .join("");
+
+      svg.innerHTML = `
+        <circle cx="80" cy="80" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="20"></circle>
+        ${arcs}
+        <text x="80" y="77" class="donut-center-big">${esc(centerBig)}</text>
+        <text x="80" y="95" class="donut-center-sub">${esc(centerSub)}</text>
+      `;
+
+      legend.innerHTML = segments
+        .map(
+          (s) => `
+          <div class="legend-row">
+            <div class="legend-left"><span class="swatch" style="background:${s.color}"></span>${esc(s.label)}</div>
+            <div class="legend-val">${s.value} <span style="color:var(--muted);font-weight:400">(${fmtPct(s.value, total)})</span></div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function renderCategoryChart(cats) {
+      const el = document.getElementById("cat-chart");
+      if (!cats || !cats.length) {
+        el.innerHTML = `<div class="empty">No category data</div>`;
+        return;
+      }
+      const maxVal = Math.max(1, ...cats.map((c) => c.total));
+      el.innerHTML = cats
+        .map((c) => {
+          const wTot = (c.total / maxVal) * 100;
+          const wMc = (c.mergeCandidates / maxVal) * 100;
+          const col = CAT_COLORS[c.name] || "var(--accent)";
+          return `
+            <div class="cat-row" data-cat-click="${esc(c.name)}" title="${esc(c.name)}: ${c.total} open PRs, ${c.mergeCandidates} merge candidates, ${c.untested} untested">
+              <div class="cat-name">${esc(c.name)}</div>
+              <div class="cat-track">
+                <div class="cat-fill-total" style="width:${wTot}%;background:${col}"></div>
+                <div class="cat-fill-mc" style="width:${wMc}%;background:${col}"></div>
+              </div>
+              <div class="cat-nums"><strong>${c.mergeCandidates}</strong> / ${c.total}</div>
+            </div>`;
+        })
+        .join("");
+
+      el.querySelectorAll("[data-cat-click]").forEach((row) => {
+        row.addEventListener("click", () => {
+          const chosen = row.getAttribute("data-cat-click");
+          const matchingPill = document.querySelector(`.pill[data-cat="${chosen}"]`);
+          if (matchingPill) {
+            matchingPill.click();
+            document.querySelector(".table-wrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        });
+      });
+    }
+
+    function renderActivityChart(days) {
+      const svg = document.getElementById("activity-chart");
+      if (!days || !days.length) {
+        svg.innerHTML = "";
+        return;
+      }
+      const W = 560, H = 175;
+      const padL = 34, padR = 10, padT = 14, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxDay = Math.max(1, ...days.map((d) => d.tested + d.untested));
+      const step = plotW / days.length;
+      const barW = Math.max(10, step - 10);
+
+      let grid = "";
+      for (let k = 0; k <= 3; k++) {
+        const val = Math.round((maxDay * k) / 3);
+        const y = padT + plotH - (plotH * k) / 3;
+        grid += `<line class="grid-line" x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}"></line>`;
+        grid += `<text class="axis-label" x="${padL - 6}" y="${y + 3}" text-anchor="end">${val}</text>`;
+      }
+
+      const bars = days
+        .map((d, idx) => {
+          const total = d.tested + d.untested;
+          const x = padL + idx * step + (step - barW) / 2;
+          const hTested = (d.tested / maxDay) * plotH;
+          const hUntested = (d.untested / maxDay) * plotH;
+          const yTested = padT + plotH - hTested;
+          const yUntested = yTested - hUntested;
+          const label = d.date.slice(5);
+          return `
+            <g class="day-bar">
+              <title>${d.date}: ${total} open PRs (${d.tested} tested, ${d.untested} untested)</title>
+              ${hTested > 0 ? `<rect x="${x}" y="${yTested}" width="${barW}" height="${hTested}" rx="3" fill="var(--green)"></rect>` : ""}
+              ${hUntested > 0 ? `<rect x="${x}" y="${yUntested}" width="${barW}" height="${hUntested}" rx="3" fill="var(--orange)"></rect>` : ""}
+              ${total > 0 ? `<text class="axis-label" x="${x + barW / 2}" y="${Math.max(10, yUntested - 4)}" text-anchor="middle">${total}</text>` : ""}
+              ${idx % 2 === 0 || idx === days.length - 1 ? `<text class="axis-label" x="${x + barW / 2}" y="${H - 8}" text-anchor="middle">${label}</text>` : ""}
+            </g>`;
+        })
+        .join("");
+
+      svg.innerHTML = grid + bars;
     }
 
     function renderTable() {
@@ -485,21 +711,38 @@
         document.getElementById("k-mergeable").textContent = s.mergeable;
         document.getElementById("k-conflicts").textContent = `${s.conflicting} conflicting`;
 
-        renderBar("review-bar", "review-legend", [
-          { label: "Approved", value: s.approved, color: "var(--green)" },
-          { label: "Commented / Other", value: Math.max(0, s.tested - s.approved - s.changesRequested), color: "var(--accent)" },
-          { label: "Changes Req", value: s.changesRequested, color: "var(--red)" },
-          { label: "Untested (0)", value: s.untested, color: "var(--orange)" },
-        ], s.totalOpen);
+        renderDonut(
+          "review-donut",
+          "review-legend",
+          [
+            { label: "Approved", value: s.approved, color: "var(--green)" },
+            { label: "Commented / Other", value: Math.max(0, s.tested - s.approved - s.changesRequested), color: "var(--accent)" },
+            { label: "Changes Req", value: s.changesRequested, color: "var(--red)" },
+            { label: "Untested (0)", value: s.untested, color: "var(--orange)" },
+          ],
+          s.totalOpen,
+          fmtPct(s.tested, s.totalOpen),
+          "Tested"
+        );
 
-        renderBar("triage-bar", "triage-legend", [
-          { label: "Merge Candidate", value: t.merge_candidate, color: "var(--purple)" },
-          { label: "Proposed Close", value: t.proposed_close, color: "var(--red)" },
-          { label: "Needs Work/Rebase", value: t.needs_work, color: "var(--yellow)" },
-          { label: "Other Triaged", value: t.triaged_other, color: "var(--accent)" },
-          { label: "Untriaged", value: t.untriaged, color: "#475569" },
-        ], s.totalOpen);
+        const triagedTotal = s.totalOpen - t.untriaged;
+        renderDonut(
+          "triage-donut",
+          "triage-legend",
+          [
+            { label: "Merge Candidate", value: t.merge_candidate, color: "var(--purple)" },
+            { label: "Proposed Close", value: t.proposed_close, color: "var(--red)" },
+            { label: "Needs Work / Rebase", value: t.needs_work, color: "var(--yellow)" },
+            { label: "Other Triaged", value: t.triaged_other, color: "var(--accent)" },
+            { label: "Untriaged", value: t.untriaged, color: "var(--slate)" },
+          ],
+          s.totalOpen,
+          fmtPct(triagedTotal, s.totalOpen),
+          "Triaged"
+        );
 
+        renderCategoryChart(DATA.categoryBreakdown);
+        renderActivityChart(DATA.dailyActivity);
         renderTable();
       } catch (err) {
         document.getElementById("pr-rows").innerHTML =

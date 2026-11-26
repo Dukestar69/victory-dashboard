@@ -13,7 +13,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 OWNER = "Marvisak"
@@ -262,6 +262,30 @@ def fetch_all(token: str) -> dict:
     mergeable_count = sum(1 for p in all_prs if p["mergeable"] == "MERGEABLE")
     conflicting_count = sum(1 for p in all_prs if p["mergeable"] == "CONFLICTING")
 
+    cat_order = ["Crash/Safety", "GPU", "Shader", "Perf", "HLE/Loader", "Tests/Docs", "Other"]
+    category_breakdown = []
+    for cat in cat_order:
+        cat_prs = [p for p in all_prs if cat in p["categories"]]
+        category_breakdown.append({
+            "name": cat,
+            "total": len(cat_prs),
+            "mergeCandidates": sum(1 for p in cat_prs if p["triage"] == "merge_candidate"),
+            "untested": sum(1 for p in cat_prs if p["reviewCount"] == 0),
+        })
+
+    # 14-day daily open PR creation activity (UTC dates)
+    today = now.date()
+    days = [(today - timedelta(days=offset)).isoformat() for offset in range(13, -1, -1)]
+    day_buckets = {d: {"date": d, "tested": 0, "untested": 0} for d in days}
+    for p in all_prs:
+        d = p["createdAt"][:10]
+        if d in day_buckets:
+            if p["reviewCount"] > 0:
+                day_buckets[d]["tested"] += 1
+            else:
+                day_buckets[d]["untested"] += 1
+    daily_activity = [day_buckets[d] for d in days]
+
     merge_candidates = sorted(
         [p for p in all_prs if p["triage"] == "merge_candidate"],
         key=lambda p: (-p["priorityScore"], -p["approvedCount"], -p["number"]),
@@ -300,6 +324,8 @@ def fetch_all(token: str) -> dict:
             "conflicting": conflicting_count,
             "triage": triage_counts,
         },
+        "categoryBreakdown": category_breakdown,
+        "dailyActivity": daily_activity,
         "mergeCandidates": merge_candidates,
         "untestedRecent": untested_list,
         "latestOpen": latest_open,
