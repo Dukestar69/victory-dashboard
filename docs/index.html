@@ -274,9 +274,9 @@
         <div class="kpi-sub" id="k-close">&mdash;</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Dukestar69 Open</div>
-        <div class="kpi-val" id="k-duke">&mdash;</div>
-        <div class="kpi-sub" id="k-duke-rev">&mdash;</div>
+        <div class="kpi-label">Mergeable</div>
+        <div class="kpi-val c-green" id="k-mergeable">&mdash;</div>
+        <div class="kpi-sub" id="k-conflicts">&mdash;</div>
       </div>
     </div>
 
@@ -296,7 +296,7 @@
     <div class="tabs">
       <button class="tab active" data-tab="mc">Merge Candidates (Ranked)</button>
       <button class="tab" data-tab="untested">Untested PRs (0 Reviews)</button>
-      <button class="tab" data-tab="duke">Dukestar69 PRs</button>
+      <button class="tab" data-tab="latest">Latest Open PRs</button>
     </div>
 
     <div class="controls">
@@ -333,7 +333,6 @@
 
     <footer>
       Public GitHub metadata only &mdash; no game files. Automatically updated every 30 minutes via GitHub Actions.
-      &middot; Hosted by <a href="https://github.com/Dukestar69/victory-dashboard" target="_blank" rel="noopener">Dukestar69/victory-dashboard</a>
     </footer>
   </div>
 
@@ -390,11 +389,19 @@
       ).join("");
     }
 
+    function triageBadge(t) {
+      if (t === "merge_candidate") return `<span class="badge b-shader">merge candidate</span>`;
+      if (t === "proposed_close") return `<span class="badge b-bad">proposed close</span>`;
+      if (t === "needs_work") return `<span class="badge b-warn">needs work</span>`;
+      if (t === "triaged_other") return `<span class="badge b-gpu">triaged</span>`;
+      return "";
+    }
+
     function renderTable() {
       if (!DATA) return;
       let list = activeTab === "mc" ? DATA.mergeCandidates
         : activeTab === "untested" ? DATA.untestedRecent
-        : DATA.dukestarOwn;
+        : DATA.latestOpen;
 
       if (activeCat === "NO_REVIEW") {
         list = list.filter((p) => p.reviewCount === 0);
@@ -424,7 +431,7 @@
           <td class="score">${p.priorityScore}</td>
           <td>
             <a class="pr-link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>
-            ${p.dukestarReviewed ? `<span class="badge b-gpu" title="Reviewed by Dukestar69">D69</span>` : ""}
+            ${activeTab === "latest" ? triageBadge(p.triage) : ""}
           </td>
           <td>${p.categories.map(catBadge).join("")}</td>
           <td>${revBadge(p)}</td>
@@ -475,8 +482,8 @@
         document.getElementById("k-approved").textContent = `${s.approved} PRs with APPROVED`;
         document.getElementById("k-untriaged").textContent = t.untriaged;
         document.getElementById("k-close").textContent = `${t.proposed_close} proposed close · ${t.needs_work} needs work`;
-        document.getElementById("k-duke").textContent = s.dukestarOwnOpen;
-        document.getElementById("k-duke-rev").textContent = `${s.dukestarReviewedOpen} open PRs reviewed`;
+        document.getElementById("k-mergeable").textContent = s.mergeable;
+        document.getElementById("k-conflicts").textContent = `${s.conflicting} conflicting`;
 
         renderBar("review-bar", "review-legend", [
           { label: "Approved", value: s.approved, color: "var(--green)" },

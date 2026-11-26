@@ -185,7 +185,6 @@ def classify_pr(pr: dict) -> dict:
         "reviewCount": review_count,
         "approvedCount": approved_count,
         "changesCount": changes_count,
-        "dukestarReviewed": "Dukestar69" in all_reviewers,
         "categories": categories,
         "priorityScore": score,
     }
@@ -260,8 +259,8 @@ def fetch_all(token: str) -> dict:
         "untriaged": sum(1 for p in all_prs if p["triage"] == "untriaged"),
     }
 
-    dukestar_reviewed = sum(1 for p in all_prs if p["dukestarReviewed"])
-    dukestar_own = [p for p in all_prs if p["author"] == "Dukestar69"]
+    mergeable_count = sum(1 for p in all_prs if p["mergeable"] == "MERGEABLE")
+    conflicting_count = sum(1 for p in all_prs if p["mergeable"] == "CONFLICTING")
 
     merge_candidates = sorted(
         [p for p in all_prs if p["triage"] == "merge_candidate"],
@@ -271,7 +270,9 @@ def fetch_all(token: str) -> dict:
     untested_list = sorted(
         [p for p in all_prs if p["reviewCount"] == 0 and not p["isDraft"] and p["triage"] != "proposed_close"],
         key=lambda p: (-p["number"],),
-    )[:150]
+    )[:200]
+
+    latest_open = sorted(all_prs, key=lambda p: (-p["number"],))[:200]
 
     return {
         "generatedAt": now.isoformat().replace("+00:00", "Z"),
@@ -295,13 +296,13 @@ def fetch_all(token: str) -> dict:
             "untested": untested,
             "approved": approved,
             "changesRequested": changes_req,
+            "mergeable": mergeable_count,
+            "conflicting": conflicting_count,
             "triage": triage_counts,
-            "dukestarReviewedOpen": dukestar_reviewed,
-            "dukestarOwnOpen": len(dukestar_own),
         },
-        "dukestarOwn": dukestar_own,
         "mergeCandidates": merge_candidates,
         "untestedRecent": untested_list,
+        "latestOpen": latest_open,
     }
 
 
