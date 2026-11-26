@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIctory PR &amp; Triage Tracker</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #192236;
+      --border: #25314a;
+      --text: #e6edf7;
+      --muted: #8ea0bd;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --purple: #a78bfa;
+      --orange: #fb923c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+    .container { max-width: 1240px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; }
+    h1 span { color: var(--accent); }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .subtitle a { color: var(--accent); text-decoration: none; }
+    .subtitle a:hover { text-decoration: underline; }
+
+    .bot-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+    }
+    .bot-left { display: flex; align-items: center; gap: 12px; }
+    .dot {
+      width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+      box-shadow: 0 0 10px currentColor;
+    }
+    .dot.active { background: var(--green); color: var(--green); }
+    .dot.delayed { background: var(--yellow); color: var(--yellow); }
+    .dot.paused { background: var(--red); color: var(--red); }
+    .dot.unknown { background: var(--muted); color: var(--muted); }
+    .bot-title { font-weight: 600; font-size: 0.98rem; }
+    .bot-meta { color: var(--muted); font-size: 0.85rem; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kpi-val { font-size: 1.9rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .c-green { color: var(--green); }
+    .c-red { color: var(--red); }
+    .c-yellow { color: var(--yellow); }
+    .c-accent { color: var(--accent); }
+    .c-purple { color: var(--purple); }
+    .c-orange { color: var(--orange); }
+
+    .bars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .card h2 { font-size: 0.95rem; font-weight: 600; margin-bottom: 12px; color: var(--text); }
+    .bar-track {
+      display: flex;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--surface-2);
+      margin-bottom: 10px;
+    }
+    .bar-seg { height: 100%; transition: width 0.4s ease; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.82rem; color: var(--muted); }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab:hover { color: var(--text); background: var(--surface); }
+    .tab.active {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .pill:hover { border-color: var(--accent); color: var(--text); }
+    .pill.active { background: var(--accent); color: #08101e; border-color: var(--accent); font-weight: 600; }
+    .search {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      min-width: 240px;
+    }
+    .search:focus { outline: none; border-color: var(--accent); }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: var(--surface-2);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(96, 165, 250, 0.04); }
+    a.pr-link { color: var(--text); text-decoration: none; font-weight: 500; }
+    a.pr-link:hover { color: var(--accent); text-decoration: underline; }
+    .pr-num { color: var(--accent); font-weight: 700; font-family: ui-monospace, SFMono-Regular, monospace; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .b-crash { background: rgba(248, 113, 113, 0.16); color: var(--red); }
+    .b-gpu { background: rgba(96, 165, 250, 0.16); color: var(--accent); }
+    .b-shader { background: rgba(167, 139, 250, 0.16); color: var(--purple); }
+    .b-hle { background: rgba(251, 146, 60, 0.16); color: var(--orange); }
+    .b-perf { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .b-other { background: rgba(142, 160, 189, 0.16); color: var(--muted); }
+    .b-ok { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .b-warn { background: rgba(251, 191, 36, 0.16); color: var(--yellow); }
+    .b-bad { background: rgba(248, 113, 113, 0.16); color: var(--red); }
+    .score { font-family: ui-monospace, SFMono-Regular, monospace; font-weight: 700; color: var(--yellow); }
+    .empty { padding: 32px; text-align: center; color: var(--muted); }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1><span>VIctory</span> PR &amp; Triage Tracker</h1>
+        <div class="subtitle">
+          Live overview of <a href="https://github.com/Marvisak/VIctory/pulls" target="_blank" rel="noopener">Marvisak/VIctory</a>
+          &middot; <span id="main-commit">loading main&hellip;</span>
+        </div>
+      </div>
+      <div class="subtitle" id="updated-at">Loading data&hellip;</div>
+    </header>
+
+    <div class="bot-banner" id="bot-banner">
+      <div class="bot-left">
+        <div class="dot unknown" id="bot-dot"></div>
+        <div>
+          <div class="bot-title" id="bot-title">Triage Bot Status: Loading&hellip;</div>
+          <div class="bot-meta" id="bot-meta">&mdash;</div>
+        </div>
+      </div>
+      <div class="bot-meta" id="bot-backlog"></div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Open PRs</div>
+        <div class="kpi-val c-accent" id="k-total">&mdash;</div>
+        <div class="kpi-sub" id="k-drafts">&mdash;</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Tested / Reviewed</div>
+        <div class="kpi-val c-green" id="k-tested">&mdash;</div>
+        <div class="kpi-sub" id="k-tested-pct">&mdash;</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Untested (0 Reviews)</div>
+        <div class="kpi-val c-orange" id="k-untested">&mdash;</div>
+        <div class="kpi-sub" id="k-untested-pct">&mdash;</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Merge Candidates</div>
+        <div class="kpi-val c-purple" id="k-mc">&mdash;</div>
+        <div class="kpi-sub" id="k-approved">&mdash;</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Untriaged</div>
+        <div class="kpi-val c-yellow" id="k-untriaged">&mdash;</div>
+        <div class="kpi-sub" id="k-close">&mdash;</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Dukestar69 Open</div>
+        <div class="kpi-val" id="k-duke">&mdash;</div>
+        <div class="kpi-sub" id="k-duke-rev">&mdash;</div>
+      </div>
+    </div>
+
+    <div class="bars-grid">
+      <div class="card">
+        <h2>Review Coverage (Tested vs. Untested)</h2>
+        <div class="bar-track" id="review-bar"></div>
+        <div class="legend" id="review-legend"></div>
+      </div>
+      <div class="card">
+        <h2>Triage Bot Breakdown</h2>
+        <div class="bar-track" id="triage-bar"></div>
+        <div class="legend" id="triage-legend"></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="mc">Merge Candidates (Ranked)</button>
+      <button class="tab" data-tab="untested">Untested PRs (0 Reviews)</button>
+      <button class="tab" data-tab="duke">Dukestar69 PRs</button>
+    </div>
+
+    <div class="controls">
+      <div class="pills" id="cat-pills">
+        <button class="pill active" data-cat="ALL">All</button>
+        <button class="pill" data-cat="Crash/Safety">Crash / Safety</button>
+        <button class="pill" data-cat="GPU">GPU</button>
+        <button class="pill" data-cat="Shader">Shader</button>
+        <button class="pill" data-cat="Perf">Perf</button>
+        <button class="pill" data-cat="HLE/Loader">HLE / Loader</button>
+        <button class="pill" data-cat="NO_REVIEW">0 Reviews</button>
+      </div>
+      <input class="search" id="search" type="search" placeholder="Filter by #PR, title, or author..." />
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Priority</th>
+            <th>Title</th>
+            <th>Categories</th>
+            <th>Reviews</th>
+            <th>Mergeable</th>
+            <th>Author</th>
+          </tr>
+        </thead>
+        <tbody id="pr-rows">
+          <tr><td colspan="7" class="empty">Loading PRs&hellip;</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      Public GitHub metadata only &mdash; no game files. Automatically updated every 30 minutes via GitHub Actions.
+      &middot; Hosted by <a href="https://github.com/Dukestar69/victory-dashboard" target="_blank" rel="noopener">Dukestar69/victory-dashboard</a>
+    </footer>
+  </div>
+
+  <script>
+    let DATA = null;
+    let activeTab = "mc";
+    let activeCat = "ALL";
+    let query = "";
+
+    const fmtPct = (n, total) => total ? `${((n / total) * 100).toFixed(1)}%` : "0%";
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function relTime(iso) {
+      if (!iso) return "unknown";
+      const mins = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      const rem = mins % 60;
+      if (hrs < 48) return `${hrs}h ${rem}m ago`;
+      return `${Math.floor(hrs / 24)}d ago`;
+    }
+
+    function catBadge(c) {
+      const cls = c === "Crash/Safety" ? "b-crash"
+        : c === "GPU" ? "b-gpu"
+        : c === "Shader" ? "b-shader"
+        : c === "Perf" ? "b-perf"
+        : c === "HLE/Loader" ? "b-hle"
+        : "b-other";
+      return `<span class="badge ${cls}">${esc(c)}</span>`;
+    }
+
+    function revBadge(p) {
+      if (p.reviewCount === 0) return `<span class="badge b-warn">0 reviews</span>`;
+      if (p.changesCount > 0) return `<span class="badge b-bad">${p.changesCount} changes req (${p.reviewCount})</span>`;
+      if (p.approvedCount > 0) return `<span class="badge b-ok">${p.approvedCount} approved (${p.reviewCount})</span>`;
+      return `<span class="badge b-other">${p.reviewCount} commented</span>`;
+    }
+
+    function mergeBadge(m) {
+      if (m === "MERGEABLE") return `<span class="badge b-ok">MERGEABLE</span>`;
+      if (m === "CONFLICTING") return `<span class="badge b-bad">CONFLICT</span>`;
+      return `<span class="badge b-other">${esc(m)}</span>`;
+    }
+
+    function renderBar(trackId, legendId, segments, total) {
+      const track = document.getElementById(trackId);
+      const legend = document.getElementById(legendId);
+      track.innerHTML = segments.map((s) =>
+        `<div class="bar-seg" style="width:${total ? (s.value / total) * 100 : 0}%;background:${s.color}" title="${esc(s.label)}: ${s.value}"></div>`
+      ).join("");
+      legend.innerHTML = segments.map((s) =>
+        `<div class="legend-item"><span class="swatch" style="background:${s.color}"></span>${esc(s.label)}: <strong>${s.value}</strong> (${fmtPct(s.value, total)})</div>`
+      ).join("");
+    }
+
+    function renderTable() {
+      if (!DATA) return;
+      let list = activeTab === "mc" ? DATA.mergeCandidates
+        : activeTab === "untested" ? DATA.untestedRecent
+        : DATA.dukestarOwn;
+
+      if (activeCat === "NO_REVIEW") {
+        list = list.filter((p) => p.reviewCount === 0);
+      } else if (activeCat !== "ALL") {
+        list = list.filter((p) => p.categories.includes(activeCat));
+      }
+
+      if (query) {
+        const q = query.toLowerCase();
+        list = list.filter((p) =>
+          String(p.number).includes(q) ||
+          p.title.toLowerCase().includes(q) ||
+          p.author.toLowerCase().includes(q)
+        );
+      }
+
+      const tbody = document.getElementById("pr-rows");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty">No matching PRs found.</td></tr>`;
+        return;
+      }
+
+      const shown = list.slice(0, 200);
+      tbody.innerHTML = shown.map((p) => `
+        <tr>
+          <td class="pr-num"><a class="pr-link" href="${esc(p.url)}" target="_blank" rel="noopener">#${p.number}</a></td>
+          <td class="score">${p.priorityScore}</td>
+          <td>
+            <a class="pr-link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>
+            ${p.dukestarReviewed ? `<span class="badge b-gpu" title="Reviewed by Dukestar69">D69</span>` : ""}
+          </td>
+          <td>${p.categories.map(catBadge).join("")}</td>
+          <td>${revBadge(p)}</td>
+          <td>${mergeBadge(p.mergeable)}</td>
+          <td>${esc(p.author)}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function init() {
+      try {
+        const resp = await fetch("./data.json?_=" + Math.floor(Date.now() / 60000));
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        DATA = await resp.json();
+
+        const s = DATA.summary;
+        const t = s.triage;
+        const bot = DATA.triageBot;
+
+        if (DATA.mainCommit) {
+          document.getElementById("main-commit").textContent =
+            `main @ ${DATA.mainCommit.sha} (${relTime(DATA.mainCommit.date)})`;
+        }
+        document.getElementById("updated-at").textContent =
+          `Updated ${relTime(DATA.generatedAt)} (${new Date(DATA.generatedAt).toLocaleString()})`;
+
+        const dot = document.getElementById("bot-dot");
+        dot.className = `dot ${bot.status}`;
+        const statusLabel = bot.status === "active" ? "Active"
+          : bot.status === "delayed" ? "Delayed"
+          : bot.status === "paused" ? "Paused"
+          : "Unknown";
+        document.getElementById("bot-title").textContent = `Triage Bot (${DATA.repo.split("/")[0]}): ${statusLabel}`;
+        document.getElementById("bot-meta").textContent = bot.lastActivityAt
+          ? `Last activity: ${relTime(bot.lastActivityAt)} (${new Date(bot.lastActivityAt).toLocaleString()})`
+          : "No recent public triage events found";
+        document.getElementById("bot-backlog").textContent = bot.lastActivityAt
+          ? `${bot.prsSinceLastActivity} new PRs opened since last bot activity`
+          : "";
+
+        document.getElementById("k-total").textContent = s.totalOpen;
+        document.getElementById("k-drafts").textContent = `${s.drafts} drafts`;
+        document.getElementById("k-tested").textContent = s.tested;
+        document.getElementById("k-tested-pct").textContent = `${fmtPct(s.tested, s.totalOpen)} of open PRs`;
+        document.getElementById("k-untested").textContent = s.untested;
+        document.getElementById("k-untested-pct").textContent = `${fmtPct(s.untested, s.totalOpen)} awaiting review`;
+        document.getElementById("k-mc").textContent = t.merge_candidate;
+        document.getElementById("k-approved").textContent = `${s.approved} PRs with APPROVED`;
+        document.getElementById("k-untriaged").textContent = t.untriaged;
+        document.getElementById("k-close").textContent = `${t.proposed_close} proposed close · ${t.needs_work} needs work`;
+        document.getElementById("k-duke").textContent = s.dukestarOwnOpen;
+        document.getElementById("k-duke-rev").textContent = `${s.dukestarReviewedOpen} open PRs reviewed`;
+
+        renderBar("review-bar", "review-legend", [
+          { label: "Approved", value: s.approved, color: "var(--green)" },
+          { label: "Commented / Other", value: Math.max(0, s.tested - s.approved - s.changesRequested), color: "var(--accent)" },
+          { label: "Changes Req", value: s.changesRequested, color: "var(--red)" },
+          { label: "Untested (0)", value: s.untested, color: "var(--orange)" },
+        ], s.totalOpen);
+
+        renderBar("triage-bar", "triage-legend", [
+          { label: "Merge Candidate", value: t.merge_candidate, color: "var(--purple)" },
+          { label: "Proposed Close", value: t.proposed_close, color: "var(--red)" },
+          { label: "Needs Work/Rebase", value: t.needs_work, color: "var(--yellow)" },
+          { label: "Other Triaged", value: t.triaged_other, color: "var(--accent)" },
+          { label: "Untriaged", value: t.untriaged, color: "#475569" },
+        ], s.totalOpen);
+
+        renderTable();
+      } catch (err) {
+        document.getElementById("pr-rows").innerHTML =
+          `<tr><td colspan="7" class="empty">Failed to load data.json: ${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        renderTable();
+      });
+    });
+
+    document.querySelectorAll(".pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        renderTable();
+      });
+    });
+
+    document.getElementById("search").addEventListener("input", (e) => {
+      query = e.target.value.trim();
+      renderTable();
+    });
+
+    init();
+  </script>
+</body>
+</html>
